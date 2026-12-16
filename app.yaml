@@ -1,0 +1,18 @@
+# Replace owner with your Wasmer username before deploying.
+# Wasmer provisions one managed Postgres database in the database region.
+# Do not put TURN passwords in this file. Set TURN_URLS, TURN_USERNAME, and
+# TURN_PASSWORD with `wasmer app secrets` or the dashboard secret editor.
+kind: wasmer.io/App.v0
+name: roblox-window-streamer
+owner: CHANGE_ME
+package: .
+env:
+  REQUIRE_SHARED_STORE: "1"
+  TRUST_PROXY: "1"
+  STUN_URLS: "stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478"
+capabilities:
+  database:
+    engine: postgres
+locality:
+  regions:
+    - fr-roub1

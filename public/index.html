@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Roblox Window Streamer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <p class="eyebrow">Window stream</p>
+      <h1>Roblox Window Streamer</h1>
+    </div>
+    <div class="top-status">
+      <span id="connection-pill" class="pill">Disconnected</span>
+      <span id="quality" class="quality">No stream</span>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <section id="stage" class="stage" tabindex="0" aria-label="Roblox video and input">
+      <video id="remote" autoplay playsinline muted></video>
+      <div id="disconnected" class="overlay">
+        <div class="card">
+          <p class="eyebrow">Pair this browser</p>
+          <h2>Enter the code from PowerShell</h2>
+          <p class="lede">The code is printed by <code>roblox-stream start</code> on your PC. It lasts 24 hours. Enter the same code again after you disconnect. It stops working when it expires, or when that PC runs <code>roblox-stream stop</code>.</p>
+          <form id="pair-form">
+            <label for="pair-code">Pairing code</label>
+            <input id="pair-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM" required>
+            <div class="actions">
+              <button id="connect" type="submit">Connect</button>
+              <button id="reconnect" type="button" hidden>Reconnect</button>
+            </div>
+          </form>
+          <p id="form-error" class="form-error" role="alert"></p>
+        </div>
+      </div>
+      <div id="warning" class="warning" hidden></div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="control-row">
+      <button id="disconnect" type="button">Disconnect</button>
+      <button id="fullscreen" type="button">Fullscreen</button>
+      <button id="lock-mouse" type="button">Lock mouse</button>
+      <a class="text-link" href="/diagnostics">Diagnostics</a>
+    </div>
+    <p id="hint" class="hint">Click the video, then use gameplay keys and the mouse. Controls stop if Roblox is not the focused window on your PC.</p>
+  </footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

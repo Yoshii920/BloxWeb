@@ -1,0 +1,17 @@
+{
+  "name": "roblox-window-streamer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HTTPS signaling server and website for the Roblox window streamer.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test ../tests/node/*.test.mjs ../tests/security/*.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}
