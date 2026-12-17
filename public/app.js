@@ -2,8 +2,11 @@ const stage = document.querySelector("#stage");
 const video = document.querySelector("#remote");
 const overlay = document.querySelector("#disconnected");
 const warning = document.querySelector("#warning");
-const form = document.querySelector("#pair-form");
-const codeInput = document.querySelector("#pair-code");
+const firstForm = document.querySelector("#first-form");
+const secondForm = document.querySelector("#second-form");
+const firstInput = document.querySelector("#passcode-first");
+const secondInput = document.querySelector("#passcode-second");
+const backButton = document.querySelector("#back");
 const formError = document.querySelector("#form-error");
 const pill = document.querySelector("#connection-pill");
 const quality = document.querySelector("#quality");
@@ -38,18 +41,33 @@ const state = {
   queue: [],
   flushTimer: 0,
   reconnecting: false,
+  gate: null,
   frameWidth: 0,
   frameHeight: 0,
 };
 
-form.addEventListener("submit", (event) => {
+firstForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  connect(codeInput.value).catch((error) => showError(error.message));
+  unlockFirst().catch((error) => showError(error.message));
+});
+
+secondForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  connect(secondInput.value).catch((error) => showError(error.message));
+});
+
+backButton.addEventListener("click", () => {
+  state.gate = null;
+  secondInput.value = "";
+  secondForm.hidden = true;
+  firstForm.hidden = false;
+  showError("");
+  firstInput.focus();
 });
 
 reconnectButton.addEventListener("click", () => {
   if (!state.sessionId) {
-    connect(codeInput.value).catch((error) => showError(error.message));
+    resetPasscodes();
     return;
   }
   renegotiate().catch((error) => showError(error.message));
@@ -120,10 +138,21 @@ window.addEventListener("blur", () => {
 
 setStatus("disconnected", "Disconnected");
 
-async function connect(rawCode) {
+async function unlockFirst() {
   showError("");
-  setStatus("connecting", "Checking the pairing code");
-  const created = await postJson("/api/session/create", { code: rawCode.trim() });
+  setStatus("connecting", "Checking the first passcode");
+  const opened = await postJson("/api/gate", { passcode: firstInput.value.trim() });
+  state.gate = opened.gate;
+  firstForm.hidden = true;
+  secondForm.hidden = false;
+  secondInput.focus();
+  setStatus("disconnected", "Enter the second passcode");
+}
+
+async function connect(secondPasscode) {
+  showError("");
+  setStatus("connecting", "Checking the second passcode");
+  const created = await postJson("/api/session/create", { gate: state.gate, passcode: secondPasscode.trim() });
   state.sessionId = created.sessionId;
   state.browserToken = created.browserToken;
   state.iceServers = created.iceServers || state.iceServers;
@@ -200,7 +229,7 @@ async function pollLoop() {
       });
       const body = await response.json();
       if (response.status === 401) {
-        showDisconnected("That session ended. Enter the pairing code again if it has not expired.");
+        showDisconnected("That session ended. Enter both passcodes again.");
         break;
       }
       if (!response.ok) throw new Error(body.message || "Signaling poll failed.");
@@ -302,15 +331,16 @@ async function disconnect(reason) {
 }
 
 function disconnectMessage(reason) {
-  if (reason === "replaced") return "Someone connected with this code. Enter it again to take the stream back.";
-  if (reason === "agent_stop") return "The PC stopped the stream. Start roblox-stream again to get a new code.";
-  if (reason === "expired") return "That session expired. Enter the code again if it is still valid.";
-  return "Disconnected. Enter the same code again until it expires.";
+  if (reason === "replaced") return "Someone else connected. Enter both passcodes again to take the stream back.";
+  if (reason === "agent_stop") return "The PC stopped the stream. Start roblox-stream again, then enter both passcodes.";
+  if (reason === "expired") return "That session expired. Enter both passcodes again.";
+  return "Disconnected. Enter both passcodes again.";
 }
 
 function showDisconnected(text) {
   closePeer();
   forgetSession();
+  resetPasscodes();
   overlay.hidden = false;
   warning.hidden = true;
   video.srcObject = null;
@@ -323,6 +353,14 @@ function closePeer() {
   state.channel = null;
   if (state.pc) state.pc.close();
   state.pc = null;
+}
+
+function resetPasscodes() {
+  state.gate = null;
+  if (firstInput) firstInput.value = "";
+  if (secondInput) secondInput.value = "";
+  if (firstForm) firstForm.hidden = false;
+  if (secondForm) secondForm.hidden = true;
 }
 
 function forgetSession() {

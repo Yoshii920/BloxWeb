@@ -1,4 +1,6 @@
-# Deploy the website on Wasmer
+# Deploy BloxWeb on Wasmer
+
+The site asks for two passcodes. The server checks them. They are not printed by the PC and they are not stored in this repository as plain text.
 
 This folder is one Node.js application. It serves the website and the HTTPS signaling API. It does not use WebSockets. Wasmer Edge does not keep process memory between requests, so production uses Wasmer managed Postgres.
 

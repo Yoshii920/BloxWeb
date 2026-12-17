@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Roblox Window Streamer</title>
+  <title>BloxWeb</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
@@ -12,7 +12,7 @@
   <header class="topbar">
     <div class="brand">
       <p class="eyebrow">Window stream</p>
-      <h1>Roblox Window Streamer</h1>
+      <h1>BloxWeb</h1>
     </div>
     <div class="top-status">
       <span id="connection-pill" class="pill">Disconnected</span>
@@ -25,14 +25,22 @@
       <video id="remote" autoplay playsinline muted></video>
       <div id="disconnected" class="overlay">
         <div class="card">
-          <p class="eyebrow">Pair this browser</p>
-          <h2>Enter the code from PowerShell</h2>
-          <p class="lede">The code is printed by <code>roblox-stream start</code> on your PC. It lasts 24 hours. Enter the same code again after you disconnect. It stops working when it expires, or when that PC runs <code>roblox-stream stop</code>.</p>
-          <form id="pair-form">
-            <label for="pair-code">Pairing code</label>
-            <input id="pair-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM" required>
+          <p class="eyebrow">Connect this browser</p>
+          <h2>Enter the two passcodes</h2>
+          <p class="lede">Enter the first passcode, then the second. After you disconnect, enter both again. They stop working when the PC runs <code>roblox-stream stop</code>.</p>
+          <form id="first-form">
+            <label for="passcode-first">First passcode</label>
+            <input id="passcode-first" name="passcode" type="password" autocomplete="off" spellcheck="false" required>
+            <div class="actions">
+              <button id="continue" type="submit">Continue</button>
+            </div>
+          </form>
+          <form id="second-form" hidden>
+            <label for="passcode-second">Second passcode</label>
+            <input id="passcode-second" name="passcode" type="password" autocomplete="off" spellcheck="false" required>
             <div class="actions">
               <button id="connect" type="submit">Connect</button>
+              <button id="back" type="button">Back</button>
               <button id="reconnect" type="button" hidden>Reconnect</button>
             </div>
           </form>
