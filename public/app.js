@@ -88,7 +88,13 @@ document.addEventListener("pointerlockchange", () => {
   lockButton.textContent = state.pointerLocked ? "Unlock mouse" : "Lock mouse";
 });
 
+function eventIsPasscodeEntry(event) {
+  const target = event.target;
+  return target instanceof Element && Boolean(target.closest("#disconnected, input, textarea, button"));
+}
+
 stage.addEventListener("pointerdown", (event) => {
+  if (eventIsPasscodeEntry(event)) return;
   stage.focus();
   if (event.button !== 0 && event.button !== 2) return;
   const point = framePoint(event);
@@ -97,12 +103,14 @@ stage.addEventListener("pointerdown", (event) => {
 });
 
 stage.addEventListener("pointerup", (event) => {
+  if (eventIsPasscodeEntry(event)) return;
   if (event.button !== 0 && event.button !== 2) return;
   const point = framePoint(event);
   queueEvent({ t: "mu", b: event.button === 2 ? 1 : 0, x: clamp01(point.x), y: clamp01(point.y) });
 });
 
 stage.addEventListener("pointermove", (event) => {
+  if (eventIsPasscodeEntry(event)) return;
   if (state.pointerLocked) {
     const painted = paintedFrame();
     const scaleX = painted ? painted.frameWidth / Math.max(painted.width, 1) : 1;
@@ -120,13 +128,17 @@ stage.addEventListener("pointermove", (event) => {
 });
 
 stage.addEventListener("wheel", (event) => {
+  if (eventIsPasscodeEntry(event)) return;
   event.preventDefault();
   const point = framePoint(event);
   const notches = clamp(Math.trunc(event.deltaY / 100) || (event.deltaY > 0 ? 1 : -1), -3, 3);
   queueEvent({ t: "wh", d: notches, x: clamp01(point.x), y: clamp01(point.y) });
 }, { passive: false });
 
-stage.addEventListener("contextmenu", (event) => event.preventDefault());
+stage.addEventListener("contextmenu", (event) => {
+  if (eventIsPasscodeEntry(event)) return;
+  event.preventDefault();
+});
 
 stage.addEventListener("keydown", (event) => onKey(event, "kd"));
 stage.addEventListener("keyup", (event) => onKey(event, "ku"));
@@ -316,6 +328,7 @@ function flush() {
 }
 
 function onKey(event, type) {
+  if (eventIsPasscodeEntry(event)) return;
   if (event.repeat && type === "kd") return;
   if (event.ctrlKey || event.altKey || event.metaKey || HARD_BLOCKED.has(event.code)) return;
   if (!/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Space|Shift(Left|Right)|Arrow(Up|Down|Left|Right)|F([1-9]|1[0-2]))$/.test(event.code)) return;

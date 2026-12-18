@@ -30,14 +30,14 @@
           <p class="lede">Enter the first passcode, then the second. After you disconnect, enter both again. They stop working when the PC runs <code>roblox-stream stop</code>.</p>
           <form id="first-form">
             <label for="passcode-first">First passcode</label>
-            <input id="passcode-first" name="passcode" type="password" autocomplete="off" spellcheck="false" required>
+            <input id="passcode-first" name="passcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
             <div class="actions">
               <button id="continue" type="submit">Continue</button>
             </div>
           </form>
           <form id="second-form" hidden>
             <label for="passcode-second">Second passcode</label>
-            <input id="passcode-second" name="passcode" type="password" autocomplete="off" spellcheck="false" required>
+            <input id="passcode-second" name="passcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
             <div class="actions">
               <button id="connect" type="submit">Connect</button>
               <button id="back" type="button">Back</button>
